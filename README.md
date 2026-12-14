@@ -22,6 +22,7 @@
 | `vim/.vimrc` | `~/.vimrc`, plugin-free Vim configuration |
 | `windows/capslock.ahk`, `windows/install.ps1` | Windows CapsLock mapping and its separate installer; not Stow packages |
 | `vscode/.vscode-server/data/Machine/settings.json` | VS Code Remote / WSL Machine settings, at the same relative path |
+| [`scripts/mpe-preview-find.py`](scripts/mpe-preview-find.py) | Optional fix for [terminal maximization with an MPE preview](#terminal-maximization-with-an-mpe-preview), run separately in WSL |
 | `jupyter/.jupyter/lab/user-settings/@jupyterlab/apputils-extension/notification.jupyterlab-settings` | JupyterLab user settings, at the same relative path |
 | `bash/.stow-local-ignore`, `git/.stow-local-ignore`, `vim/.stow-local-ignore` | Per-package Stow filters; not linked into HOME |
 | `.gitignore`, `install.sh`, `README.md` | Repository management files; not linked into HOME |
@@ -135,6 +136,26 @@ The original file was excluded by the `.npmrc` rule in the repository's `.gitign
 Includes the existing `C_Cpp.default.compilerPath=/usr/bin/g++` setting. The installed C/C++ extension's schema defaults to `null`, leaving compiler discovery/selection to the extension. This configuration explicitly selects the GNU C++ compiler inside WSL.
 
 The target is `~/.vscode-server/data/Machine/settings.json`, rather than the Windows desktop application's global settings. Only this settings file is managed; extension binaries, databases, and session state are excluded. GNU Stow does not automatically merge JSON settings already present on another machine.
+
+#### Terminal maximization with an MPE preview
+
+On a new machine, open a Markdown file in a WSL window and run **Markdown Preview Enhanced: Open Preview to the Side**. With the preview visible, click the terminal panel's maximize button. If it works, skip this fix.
+
+With VS Code 1.150.0 and Markdown Preview Enhanced (MPE) 0.8.42, hiding the preview can return focus to it and undo maximization. This also affects `Ctrl+K Ctrl+J` when mapped to focus the terminal and toggle panel maximization. Changing the shortcut order or disabling scroll sync did not fix it.
+
+1. Check **Developer: Show Running Extensions** to confirm that MPE runs in WSL. Close the preview.
+2. From the repository root in WSL, run the following commands with Python 3.
+
+   ```bash
+   python3 scripts/mpe-preview-find.py check
+   python3 scripts/mpe-preview-find.py apply
+   ```
+
+3. Run **Developer: Reload Window**, reopen the preview, then maximize and restore the terminal with the button and your shortcut. `Ctrl+F` should still work in the Markdown source.
+
+The script backs up the original bundle under `~/.local/state/vscode-extension-backups/` and disables only the preview's find widget. It keeps the hidden preview alive and leaves desktop settings and keybindings alone. To undo the change, run `python3 scripts/mpe-preview-find.py restore` and reload the window.
+
+An extension update can replace the patch. Retest before reapplying. The script checks the exact 0.8.42 bundle and refuses unknown builds. For another build, try **Markdown Preview Enhanced: Open Preview in Side Panel** after closing the split preview. This layout worked without a patch.
 
 ### JupyterLab
 
