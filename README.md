@@ -21,6 +21,7 @@
 | `tmux/.tmux.conf` | `~/.tmux.conf` |
 | `vim/.vimrc` | `~/.vimrc`, plugin-free Vim configuration |
 | `windows/capslock.ahk`, `windows/install.ps1` | Windows CapsLock mapping and its separate installer; not Stow packages |
+| [`windows/vscode-vim.json`](windows/vscode-vim.json) | [VSCodeVim settings](#vscodevim-on-windows) to merge into Windows user settings |
 | `vscode/.vscode-server/data/Machine/settings.json` | VS Code Remote / WSL Machine settings, at the same relative path |
 | [`scripts/mpe-preview-find.py`](scripts/mpe-preview-find.py) | Optional fix for [terminal maximization with an MPE preview](#terminal-maximization-with-an-mpe-preview), run separately in WSL |
 | `jupyter/.jupyter/lab/user-settings/@jupyterlab/apputils-extension/notification.jupyterlab-settings` | JupyterLab user settings, at the same relative path |
@@ -108,7 +109,7 @@ The Vim configuration uses built-in features and has no plugin downloads.
 | Swap and temporary write backups | Usually beside the edited file | Separate `swap` and `backup` directories under the same state directory; recovery remains enabled |
 | Cursor position | Restored by runtime defaults | Restored, with Git commit/rebase and diff buffers excluded |
 
-The state directories are created with mode `0700`, outside the repository. The leader key is **Space**: `Space w` saves, `Space q` quits (refusing unsaved changes), and `Space h` clears search highlighting. `Ctrl+h/j/k/l` moves between splits; visual-mode `<` and `>` keep the selection after indenting. The system clipboard is not forced because this Vim build has no native clipboard support.
+The state directories are created with mode `0700` outside the repository. In terminal Vim, **Space** is the leader key. `Space w` saves, `Space q` quits (refusing unsaved changes), and `Space h` clears search highlighting. [VSCodeVim](#vscodevim-on-windows) uses a backslash for these mappings. `Ctrl+h/j/k/l` moves between splits. In Visual mode, `<` and `>` keep the selection after indenting. The system clipboard is not forced because this Vim build has no native clipboard support.
 
 Run `./install.sh vim` to link the configuration. New Vim processes load it automatically; use `:source ~/.vimrc` to reload it. Optional `~/.vimrc.local` is loaded last and is excluded from Git and Stow.
 
@@ -137,6 +138,16 @@ Includes the existing `C_Cpp.default.compilerPath=/usr/bin/g++` setting. The ins
 
 The target is `~/.vscode-server/data/Machine/settings.json`, rather than the Windows desktop application's global settings. Only this settings file is managed; extension binaries, databases, and session state are excluded. GNU Stow does not automatically merge JSON settings already present on another machine.
 
+#### VSCodeVim on Windows
+
+Install [VSCodeVim](https://github.com/VSCodeVim/Vim#vimrc-support) on the Windows side. It imports the mappings from `vim/.vimrc` but gets its leader key from `vim.leader`. Using Space as that prefix can swallow normal cursor motions.
+
+1. In VS Code, run **Preferences: Open User Settings (JSON)**. Merge the entries from [`windows/vscode-vim.json`](windows/vscode-vim.json) into the existing object. Stow only manages the WSL Machine settings.
+2. For a different distro, user or checkout, run `wslpath -w "$(realpath vim/.vimrc)"` from the repository root in WSL. Set `vim.vimrc.path` to that path, doubling each backslash in JSON.
+3. Reload the window and try Space in the middle of a line. In Normal mode each press moves right one character. In Insert mode it inserts a space. To type a space from Normal mode, press `i` then Space.
+
+The JSON value `"vim.leader": "\\"` represents one backslash. Use `\w` to save, `\q` to quit and `\h` to clear search highlighting. The `vim.handleKeys` entries leave the listed Ctrl keys with VS Code.
+
 #### Terminal maximization with an MPE preview
 
 On a new machine, open a Markdown file in a WSL window and run **Markdown Preview Enhanced: Open Preview to the Side**. With the preview visible, click the terminal panel's maximize button. If it works, skip this fix.
@@ -156,6 +167,21 @@ With VS Code 1.150.0 and Markdown Preview Enhanced (MPE) 0.8.42, hiding the prev
 The script backs up the original bundle under `~/.local/state/vscode-extension-backups/` and disables only the preview's find widget. It keeps the hidden preview alive and leaves desktop settings and keybindings alone. To undo the change, run `python3 scripts/mpe-preview-find.py restore` and reload the window.
 
 An extension update can replace the patch. Retest before reapplying. The script checks the exact 0.8.42 bundle and refuses unknown builds. For another build, try **Markdown Preview Enhanced: Open Preview in Side Panel** after closing the split preview. This layout worked without a patch.
+
+To recreate the optional terminal shortcut on a fresh profile, open **Preferences: Open Keyboard Shortcuts (JSON)** and add this object to the array. Skip this step if the binding is already present.
+
+```json
+{
+    "key": "ctrl+k ctrl+j",
+    "command": "runCommands",
+    "args": {
+        "commands": [
+            "workbench.action.terminal.focus",
+            "workbench.action.toggleMaximizedPanel"
+        ]
+    }
+}
+```
 
 ### JupyterLab
 

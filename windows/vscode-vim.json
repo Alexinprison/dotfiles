@@ -1,0 +1,13 @@
+{
+    "vim.vimrc.enable": true,
+    "vim.vimrc.path": "\\\\wsl.localhost\\Ubuntu\\home\\alex\\dotfiles\\vim\\.vimrc",
+    "vim.leader": "\\",
+    "vim.handleKeys": {
+        "<C-j>": false,
+        "<C-k>": false,
+        "<C-w>": false,
+        "<C-f>": false,
+        "<C-p>": false,
+        "<C-b>": false
+    }
+}
