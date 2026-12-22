@@ -152,7 +152,7 @@ The JSON value `"vim.leader": "\\"` represents one backslash. Use `\w` to save, 
 
 On a new machine, open a Markdown file in a WSL window and run **Markdown Preview Enhanced: Open Preview to the Side**. With the preview visible, click the terminal panel's maximize button. If it works, skip this fix.
 
-With VS Code 1.150.0 and Markdown Preview Enhanced (MPE) 0.8.42, hiding the preview can return focus to it and undo maximization. This also affects `Ctrl+K Ctrl+J` when mapped to focus the terminal and toggle panel maximization. Changing the shortcut order or disabling scroll sync did not fix it.
+Hiding a split Markdown Preview Enhanced (MPE) preview can return focus to it and undo maximization. This also affects `Ctrl+K Ctrl+J` when mapped to focus the terminal and toggle panel maximization. Changing the shortcut order or disabling scroll sync did not fix it.
 
 1. Check **Developer: Show Running Extensions** to confirm that MPE runs in WSL. Close the preview.
 2. From the repository root in WSL, run the following commands with Python 3.
@@ -164,9 +164,9 @@ With VS Code 1.150.0 and Markdown Preview Enhanced (MPE) 0.8.42, hiding the prev
 
 3. Run **Developer: Reload Window**, reopen the preview, then maximize and restore the terminal with the button and your shortcut. `Ctrl+F` should still work in the Markdown source.
 
-The script backs up the original bundle under `~/.local/state/vscode-extension-backups/` and disables only the preview's find widget. It keeps the hidden preview alive and leaves desktop settings and keybindings alone. To undo the change, run `python3 scripts/mpe-preview-find.py restore` and reload the window.
+The script reads the WSL server's extension index and each extension's manifest to locate the preview. It backs up each version separately under `~/.local/state/vscode-extension-backups/` and disables only the split preview's find widget. It keeps the hidden preview alive and leaves desktop settings and keybindings alone. To undo the change, run `python3 scripts/mpe-preview-find.py restore` and reload the window. Restore requires a matching backup of that version.
 
-An extension update can replace the patch. Retest before reapplying. The script checks the exact 0.8.42 bundle and refuses unknown builds. For another build, try **Markdown Preview Enhanced: Open Preview in Side Panel** after closing the split preview. This layout worked without a patch.
+After an update, retest and repeat the same commands if needed. No version number is required. If several installations match or the extension lives elsewhere, append `--extension-dir /path/to/installation` to the command. Point it at the folder containing MPE's `package.json`. The script stops if it cannot identify a single preview find option. In that case, close the split preview and try **Markdown Preview Enhanced: Open Preview in Side Panel**.
 
 To recreate the optional terminal shortcut on a fresh profile, open **Preferences: Open Keyboard Shortcuts (JSON)** and add this object to the array. Skip this step if the binding is already present.
 
